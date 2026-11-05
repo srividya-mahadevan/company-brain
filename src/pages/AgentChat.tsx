@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Send, Sparkles, ExternalLink } from "lucide-react";
-import { sourceLabel } from "@/lib/qurey";
+import { sourceLabel, getPlaybooks, getSources } from "@/lib/qurey";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 type Citation = {
@@ -28,6 +29,14 @@ const suggestions = [
 ];
 
 export default function AgentChat() {
+  const { data: pbs = [] } = useQuery({ queryKey: ["playbooks"], queryFn: getPlaybooks });
+  const { data: srcs = [] } = useQuery({ queryKey: ["sources"], queryFn: getSources });
+  const ctx = {
+    playbooks: pbs.length,
+    sources: srcs.length,
+    docs: srcs.reduce((n, s) => n + (s.doc_count ?? 0), 0).toLocaleString(),
+    avg: pbs.length ? Math.round(pbs.reduce((n, p) => n + (p.confidence ?? 0), 0) / pbs.length) : 0,
+  };
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -167,13 +176,13 @@ export default function AgentChat() {
         <div className="p-5 space-y-3">
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Current context</p>
           <p className="text-xs text-muted-foreground">
-            The agent draws from your live Skills File — 22 playbooks, 6 sources, ~3,200 indexed
+            The agent draws from your live Skills File — {ctx.playbooks} playbooks, {ctx.sources} sources, ~{ctx.docs} indexed
             documents.
           </p>
           <div className="mt-3 space-y-2 text-xs">
-            <ContextItem label="Playbooks loaded" value="22" />
-            <ContextItem label="Sources connected" value="6" />
-            <ContextItem label="Avg confidence" value="86%" />
+            <ContextItem label="Playbooks loaded" value={String(ctx.playbooks)} />
+            <ContextItem label="Sources connected" value={String(ctx.sources)} />
+            <ContextItem label="Avg confidence" value={`${ctx.avg}%`} />
             <ContextItem label="Brain freshness" value="updated 4m ago" />
           </div>
         </div>
