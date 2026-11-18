@@ -21,11 +21,8 @@ export default function PlaybookDetail() {
   if (!p) return <div className="p-8 text-sm text-muted-foreground">Playbook not found.</div>;
 
   const markVerified = async () => {
-    const { error } = await supabase
-      .from("playbooks")
-      .update({ status: "verified", last_verified_at: new Date().toISOString() })
-      .eq("id", p.id);
-    if (error) toast.error(error.message);
+    const { error } = await supabase.functions.invoke("demo-actions", { body: { action: "verify_playbook", id: p.id } });
+    if (error) toast.error("Could not verify playbook");
     else {
       toast.success("Playbook marked verified");
       qc.invalidateQueries({ queryKey: ["playbook", id] });

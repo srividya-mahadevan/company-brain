@@ -18,18 +18,10 @@ export default function NewPlaybook() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const { data: company } = await supabase.from("companies").select("id").limit(1).maybeSingle();
-    if (!company) { toast.error("No company"); setSaving(false); return; }
-    const { data: pb, error } = await supabase
-      .from("playbooks")
-      .insert({ title, description, department, company_id: company.id, status: "draft", confidence: 80 })
-      .select("id")
-      .single();
-    if (error || !pb) { toast.error(error?.message ?? "Failed"); setSaving(false); return; }
-    const cleanSteps = steps.filter((s) => s.trim()).map((s, i) => ({
-      playbook_id: pb.id, step_number: i + 1, instruction: s.trim(),
-    }));
-    if (cleanSteps.length) await supabase.from("playbook_steps").insert(cleanSteps);
+    const { data: pb, error } = await supabase.functions.invoke("demo-actions", {
+      body: { action: "create_playbook", title, description, department, steps },
+    });
+    if (error || !pb?.id) { toast.error("Could not create playbook"); setSaving(false); return; }
     toast.success("Playbook created");
     nav(`/playbooks/${pb.id}`);
   };

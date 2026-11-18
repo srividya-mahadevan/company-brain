@@ -1,0 +1,13 @@
+DROP POLICY IF EXISTS "public update sources" ON public.sources;
+DROP POLICY IF EXISTS "public update playbooks" ON public.playbooks;
+DROP POLICY IF EXISTS "public insert playbooks" ON public.playbooks;
+DROP POLICY IF EXISTS "public insert steps" ON public.playbook_steps;
+DROP POLICY IF EXISTS "public insert msgs" ON public.chat_messages;
+DROP POLICY IF EXISTS "public read msgs" ON public.chat_messages;
+DROP POLICY IF EXISTS "public insert sessions" ON public.chat_sessions;
+DROP POLICY IF EXISTS "public read sessions" ON public.chat_sessions;
+REVOKE INSERT, UPDATE, DELETE ON public.sources, public.playbooks, public.playbook_steps, public.chat_messages, public.chat_sessions FROM anon, authenticated;
+REVOKE SELECT ON public.chat_messages, public.chat_sessions FROM anon, authenticated;
+GRANT ALL ON public.sources, public.playbooks, public.playbook_steps, public.chat_messages, public.chat_sessions, public.team_members TO service_role;
+REVOKE SELECT ON public.team_members FROM anon, authenticated;
+GRANT SELECT (id, company_id, name, role, department, created_at) ON public.team_members TO anon, authenticated;

@@ -20,13 +20,10 @@ export default function Sources() {
   const { data: docs = [] } = useQuery({ queryKey: ["recent-docs-full"], queryFn: () => getRecentDocuments(12) });
 
   const sync = async (id: string) => {
-    await supabase.from("sources").update({ status: "syncing" }).eq("id", id);
+    await supabase.functions.invoke("demo-actions", { body: { action: "sync_source", id } });
     qc.invalidateQueries({ queryKey: ["sources"] });
     setTimeout(async () => {
-      await supabase
-        .from("sources")
-        .update({ status: "active", last_sync_at: new Date().toISOString() })
-        .eq("id", id);
+      await supabase.functions.invoke("demo-actions", { body: { action: "finish_sync", id } });
       qc.invalidateQueries({ queryKey: ["sources"] });
       toast.success("Source synced");
     }, 1500);

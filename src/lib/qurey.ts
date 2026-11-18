@@ -105,7 +105,7 @@ export async function getRecentDocuments(limit = 8) {
 }
 
 export async function getTeam() {
-  const { data } = await supabase.from("team_members").select("*").order("name");
+  const { data } = await supabase.from("team_members").select("id, company_id, name, role, department, created_at").order("name");
   return data ?? [];
 }
 
